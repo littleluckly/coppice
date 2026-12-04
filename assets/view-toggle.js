@@ -13,7 +13,7 @@
  * （layout/theme.liquid）先读出来，避免「先渲染网格、脚本到了再跳成列表」的闪动。
  *
  * 持久化：localStorage['coppice:collection-view']，值 'list' | 'grid'。
- * 与收藏（ib:wishlist:v1）同一套做法：只在本机生效，不承诺跨设备同步。
+ * 只在本机生效，不承诺跨设备同步。
  *
  * 无障碍：单一按钮按 WAI-ARIA toggle button 处理——aria-pressed 表示
  * 「列表态是否开启」，标签恒定（"List view"），不随状态改词；图标由 CSS
