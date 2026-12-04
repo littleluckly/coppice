@@ -2379,6 +2379,18 @@
     --shopify-account-font-heading: var(--font-primary--family);
     /* Sheet opens below the header, not at the very top of the viewport */
     --shopify-account-dialog-position-top: 3.5rem;
+
+    /* 登录后的头像圆由平台注入（shadow DOM），主题只能改这四个变量：
+       -size 直径 / -color-accent 圆底色 / -color-accent-text 圆里的字 / -color-border 圆环。
+       默认它会吃掉 --shopify-account-color-accent（我们的品牌色）⇒ 变成一颗深绿实心圆，
+       夹在一排线稿图标中间过重（2026-12-04 刘工截图）。这里改成透明底 + 前景色字，
+       视觉重量与相邻的搜索/购物车图标一致。
+       圆里那个字是**顾客姓名首字母**，由平台按登录账号生成（Shop 头像存在时显示照片），
+       主题改不了内容，只能改颜色 —— 不要试图在这里放我们自己的 SVG。 */
+    --shopify-account-signed-in-avatar-size: 1.75rem;
+    --shopify-account-signed-in-avatar-color-accent: transparent;
+    --shopify-account-signed-in-avatar-color-accent-text: var(--color-foreground);
+    --shopify-account-signed-in-avatar-color-border: transparent;
   }
 
   /* 触摸目标 ≥ 44×44（AGENTS §8）：组件默认头像小于此，用伪元素把命中区扩到 44px。
