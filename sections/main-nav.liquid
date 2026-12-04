@@ -634,16 +634,6 @@
         </ui-tooltip>
         {% render 'cart-entry' %}
 
-        {%- comment -%}
-          #21 Follow on Shop. Default off: action 'follow' needs extra store config,
-          and an unconfigured button is a dead control. Colours are the component's
-          own — do not restyle (AGENTS.md §5).
-        {%- endcomment -%}
-        {%- if section.settings.show_follow_on_shop and shop.customer_accounts_enabled -%}
-          <div class="account__follow">
-            {{ shop | login_button }}
-          </div>
-        {%- endif -%}
       </div>
     </div>
   </div>
@@ -2422,12 +2412,6 @@
     block-size: 100%;
   }
 
-  /* Follow on Shop 按钮保持组件自带配色，只调间距 */
-  .account__follow {
-    display: flex;
-    align-items: center;
-  }
-
 {% endstylesheet %}
 
 {% schema %}
@@ -2485,12 +2469,6 @@
       "type": "link_list",
       "id": "customer_account_menu",
       "label": "t:labels.customer_account_menu"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_follow_on_shop",
-      "label": "t:labels.follow_on_shop",
-      "default": false
     }
   ],
   "presets": [
