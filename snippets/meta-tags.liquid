@@ -8,6 +8,35 @@
   assign og_type = 'website'
   assign og_description = page_description | default: shop.description | default: shop.name
 
+  comment
+    页面级 meta description：商家填了 SEO 描述就用它；没填时按页面类型用自身标题兜底
+    （每页不同，避免整站同一句被当成模板化文案）。首页/搜索/404 这类没有自身标题的，
+    退回店铺描述；店铺也没填就整条不输出——宁可没有，不输出空标签。
+    判空一律用 `!= nil and != empty`，不用 `== blank`（桩里对空串不成立）。
+  endcomment
+  assign meta_description = page_description
+  if meta_description == nil or meta_description == empty
+    case request.page_type
+      when 'product'
+        assign meta_fallback = product.title
+      when 'collection'
+        assign meta_fallback = collection.title
+      when 'article'
+        assign meta_fallback = article.title
+      when 'blog'
+        assign meta_fallback = blog.title
+      when 'page'
+        assign meta_fallback = page.title
+      else
+        assign meta_fallback = ''
+    endcase
+    if meta_fallback != nil and meta_fallback != empty
+      assign meta_description = meta_fallback | append: ' – ' | append: shop.name
+    else
+      assign meta_description = shop.description
+    endif
+  endif
+
   if request.page_type == 'product'
     assign og_type = 'product'
   elsif request.page_type == 'article'
@@ -115,9 +144,9 @@
   href="{{ canonical_url }}"
 >
 
-{% if page_description %}
+{%- if meta_description != nil and meta_description != empty %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ meta_description | escape }}"
   >
-{% endif %}
+{%- endif %}
