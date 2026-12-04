@@ -1200,10 +1200,13 @@
     margin-inline: 0;
   }
 
-  /* Follow on Shop：组件自带配色，只给间距 */
+  /* Follow on Shop：组件自带配色，只给间距。
+     auto 左边距把它和语言/货币选择器一起推到右侧，否则 space-between 会把它
+     摆在版权与选择器正中间，看着像页脚的第二个主按钮。column 布局下该属性无效。 */
   .footer__follow {
     display: flex;
     align-items: center;
+    margin-inline-start: auto;
   }
 
   /* ---------- 国家 / 语言选择器 ---------- */
