@@ -1,23 +1,35 @@
 {% comment %}
   Reusable <shopify-account> entry (#22).
 
-  Rendered by both sections/account.liquid (desktop header bar) and the mobile
-  nav drawer inside sections/main-nav.liquid. Two call sites, one implementation —
-  the platform component is defined by Shopify and we must not duplicate its logic.
+  Both call sites live in sections/main-nav.liquid: the desktop tool row and the
+  mobile nav drawer footer. Two call sites, one implementation — the platform
+  component is defined by Shopify and we must not duplicate its logic.
 
   Kept as a snippet rather than inlined twice so the CSS custom properties and the
   signed-out-avatar slot stay in sync (AGENTS.md §6: single source for shared markup).
 
+  ⚠️ `menu` 只在「商家真的选了菜单、且该 link list 在店里存在」时才输出属性；不传时
+  组件用自己的默认项。**不要兜底成 'customer-account-main-menu'**——多数店没有这个
+  link list，一旦硬写，组件会在每页 console.error「Menu ... not found in Storefront
+  API」，并被 Lighthouse 的 errors-in-console 抓到（2026-12-04 实测 bench 报告）。
+  判存在用 `.title == blank`：不存在的 handle 返回 truthy 的空 drop。
+
   Parameters:
-    menu       — link_list handle for the account menu
+    menu       — link_list handle for the account menu（可空，空则用组件默认项）
     class      — extra class hook for the wrapper (optional)
 {% endcomment %}
 
 {%- if shop.customer_accounts_enabled -%}
+  {%- assign account_menu = menu | default: '' -%}
+  {%- if account_menu != blank and linklists[account_menu].title == blank -%}
+    {%- assign account_menu = '' -%}
+  {%- endif -%}
   <div class="account{% if class != blank %} {{ class }}{% endif %}">
     <shopify-account
       class="account__component"
-      menu="{{ menu | default: 'customer-account-main-menu' }}"
+      {%- if account_menu != blank %}
+        menu="{{ account_menu }}"
+      {%- endif %}
     >
       {%- comment -%}
         Signed-out avatar slot: our icon inherits currentColor so it matches the
