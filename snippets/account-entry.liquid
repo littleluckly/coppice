@@ -21,13 +21,18 @@
 
 {%- if shop.customer_accounts_enabled -%}
   {%- assign account_menu = menu | default: '' -%}
-  {%- if account_menu != blank and linklists[account_menu].title == blank -%}
+  {%- comment -%}
+    判「菜单是否真的存在」用 `.title` 的真假，不用 `== blank`：不存在的 handle 返回
+    truthy 空 drop，而空 drop 的 `.title` 是 nil（falsy），这条在 Liquid 桩与 Shopify
+    上语义一致。`!= empty` 同理——`empty` 走 Ruby 原生 `empty?`，不依赖 ActiveSupport。
+  {%- endcomment -%}
+  {%- unless linklists[account_menu].title -%}
     {%- assign account_menu = '' -%}
-  {%- endif -%}
+  {%- endunless -%}
   <div class="account{% if class != blank %} {{ class }}{% endif %}">
     <shopify-account
       class="account__component"
-      {%- if account_menu != blank %}
+      {%- if account_menu != empty %}
         menu="{{ account_menu }}"
       {%- endif %}
     >
