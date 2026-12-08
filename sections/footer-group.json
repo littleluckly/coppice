@@ -106,7 +106,8 @@
       ],
       "settings": {
         "background_image": "shopify://shop_images/footer-bg_webp.webp",
-        "show_payment_icons": true
+        "show_payment_icons": true,
+        "show_follow_on_shop": true
       }
     }
   },

@@ -31,6 +31,7 @@ tools/package-theme.sh               # 一键出包：从 HEAD 取文件→剥�
 tools/package-theme.sh --dry-run     # 只看会删多少注释
 tools/package-theme.sh --deploy      # 出包后把包内容推到 benchmark 店的 live 主题（保留店铺配置）
 python3 tools/verify-package.py <zip> # 单独校验一个包：七类注释残留 + 不该进包的文件
+python3 tools/strip-demo-refs.py     # 清 .json 里的 shopify:// 演示店引用（requirements §22 禁止）。出包脚本已自动调用；单独跑默认预演、--apply 写盘。**只对包/临时目录有意义**——对工作区跑会一直报残留，因为演示店本来就要这些引用
 python3 tools/check-focal-points.py  # 校验图片焦点（G-05）生效条件：cover 图必须走 image_tag、<picture> 要交代移动图焦点、禁止 image_url 传 crop
 python3 tools/split-facets-css.py    # 重抽筛选组件样式（改了 collection 里的 .facets__* 之后必跑）
 python3 tools/probe-facets-css.py    # 生成离线计算样式探针 + 无头 Chrome --dump-dom 读 getComputedStyle

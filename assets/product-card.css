@@ -35,30 +35,6 @@
   width: 100%;
   aspect-ratio: 1;
 }
-.product-card__wishlist {
-  position: absolute;
-  inset-block-start: 0.4rem;
-  inset-inline-end: 0.4rem;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: none;
-  background-color: rgb(255 255 255 / 85%);
-  border-radius: 50%;
-  /* 压在产品图上的白色圆钮：图标色用 alpha 黑跟随前景（原 #444 硬编码） */
-  color: rgb(0 0 0 / 73%);
-  cursor: pointer;
-}
-/* 收藏白圆钮是压在商品图上的（跟图片走，不跟页面主题走）：
-   白底 + 深图标在浅/深主题下都成立，是配置纪律注释里的合法例外。 */
-.product-card__wishlist[aria-pressed='true'] {
-  color: #c0392b;
-}
-.product-card__wishlist[aria-pressed='true'] .product-card__heart path {
-  fill: currentcolor;
-}
 .product-card__title {
   font-size: 0.92rem;
   font-weight: 500;

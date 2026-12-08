@@ -634,28 +634,16 @@
         </ui-tooltip>
         {% render 'cart-entry' %}
 
-        {%- comment -%}
-          #21 Follow on Shop. Default off: action 'follow' needs extra store config,
-          and an unconfigured button is a dead control. Colours are the component's
-          own — do not restyle (AGENTS.md §5).
-        {%- endcomment -%}
-        {%- if section.settings.show_follow_on_shop and shop.customer_accounts_enabled -%}
-          <div class="account__follow">
-            {{ shop | login_button }}
-          </div>
-        {%- endif -%}
       </div>
     </div>
   </div>
 
   {%- comment -%}
-    ═══════ 下面是 y7 实验时整段删掉的代码，用 HTML 注释包着保留 ═══════
-    放开某一段 = 删掉那一段的 HTML 注释开行（单独一行 <!--）与闭行（单独一行 -->），
-    三段彼此不嵌套、各段内标签自平衡，可以单独放开单独验证。
-    注意：HTML 注释里的 Liquid 仍会被服务端执行（只是输出不可见），无副作用；
-    调试结束后这三段应当删除，不要留在正式主题里。
+    移动页头行（≤989px 显示）：☰ / 搜索 / 对比（角标 > 0）/ 购物车。
+    2026-12-04：删掉 y7 实验期那段「下面是整段删掉、用 HTML 注释包着保留」的说明——
+    那些代码早已放开成活代码（就是下面这一整块），说明留在原处会让人以为整段可删。
   {%- endcomment -%}
-  {%- comment -%} 【A】移动块外壳 + 两枚按钮（原文件 458–478，末行是 697 的收尾 div） {%- endcomment -%}
+  {%- comment -%} 【A】移动块外壳 + 两枚按钮 {%- endcomment -%}
   <div class="main-nav__mobile">
     <button
       type="button"
@@ -2391,6 +2379,18 @@
     --shopify-account-font-heading: var(--font-primary--family);
     /* Sheet opens below the header, not at the very top of the viewport */
     --shopify-account-dialog-position-top: 3.5rem;
+
+    /* 登录后的头像圆由平台注入（shadow DOM），主题只能改这四个变量：
+       -size 直径 / -color-accent 圆底色 / -color-accent-text 圆里的字 / -color-border 圆环。
+       默认它会吃掉 --shopify-account-color-accent（我们的品牌色）⇒ 变成一颗深绿实心圆，
+       夹在一排线稿图标中间过重（2026-12-04 刘工截图）。这里改成透明底 + 前景色字，
+       视觉重量与相邻的搜索/购物车图标一致。
+       圆里那个字是**顾客姓名首字母**，由平台按登录账号生成（Shop 头像存在时显示照片），
+       主题改不了内容，只能改颜色 —— 不要试图在这里放我们自己的 SVG。 */
+    --shopify-account-signed-in-avatar-size: 1.75rem;
+    --shopify-account-signed-in-avatar-color-accent: transparent;
+    --shopify-account-signed-in-avatar-color-accent-text: var(--color-foreground);
+    --shopify-account-signed-in-avatar-color-border: transparent;
   }
 
   /* 触摸目标 ≥ 44×44（AGENTS §8）：组件默认头像小于此，用伪元素把命中区扩到 44px。
@@ -2422,12 +2422,6 @@
   .account__avatar svg {
     inline-size: 100%;
     block-size: 100%;
-  }
-
-  /* Follow on Shop 按钮保持组件自带配色，只调间距 */
-  .account__follow {
-    display: flex;
-    align-items: center;
   }
 
 {% endstylesheet %}
@@ -2486,14 +2480,7 @@
     {
       "type": "link_list",
       "id": "customer_account_menu",
-      "label": "t:labels.customer_account_menu",
-      "default": "customer-account-main-menu"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_follow_on_shop",
-      "label": "t:labels.follow_on_shop",
-      "default": false
+      "label": "t:labels.customer_account_menu"
     }
   ],
   "presets": [

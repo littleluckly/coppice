@@ -1051,6 +1051,51 @@
 
 ---
 
+### BUG-103 · 官方点名的禁用功能（wishlist）在包里活了两个多月
+- **日期**：2026-12-04 ｜ **状态**：Fixed
+- **现象**：商品卡右上角有一个心形收藏钮，4 个 section（collection / featured-collection / search / cart-recommendations）在加载 `assets/wishlist-toggle.js`。点一下变红并写进 `localStorage['ib:wishlist:v1']`，但**没有列表页、不能跨设备、收藏完没地方看**。12-04 全量扫审时才被拎出来。
+- **根因**：两条。① 决策链断在"技术可行性"上——2026-10-09 评估的结论是"localStorage 版不需要 app"，于是绕过了「是否该做」；而官方 requirements §8 的判据不是"需不需要 app"，而是 **"Incomplete features resembling those found in apps will not be accepted"**，且原文直接点名 `wishlists`。② `AGENTS.md` §4 自己写着"不实现依赖 App 的功能（愿望清单…）"，代码与规范相反，但没有任何检查对照这条——theme check 不管功能合规，本地脚本也不查。
+- **修复**：整块删除——`assets/wishlist-toggle.js`、`snippets/product-card.liquid` 的按钮与 docblock、`assets/product-card.css` 的 3 条 `.product-card__wishlist*` 规则、4 处 `<script>` 引入、`locales/en.default.json` 的 `products.product_card.add_to_wishlist` 键、`assets/view-toggle.js` 里拿它当类比的那句注释。改后 `grep -ci wishlist` 在主题目录内为 0；locale / tag balance / 模板↔schema 引用三项校验与改前一致。
+- **预防**：① **"官方点名清单"要进验收脚本，不能只写在 AGENTS.md 里**——wishlist / 预约 / 购物车级折扣码 / Instagram feed 这四个词应作为出包前 grep 的禁用词。② 评估一个功能时先问"它是否需要完整闭环"，再问"技术上能不能自己做"；只有 localStorage 的半截实现比不做更容易被拒。
+
+---
+
+### BUG-104 · 每页一条 `console.error`：`<shopify-account>` 指向不存在的菜单
+- **日期**：2026-12-04 ｜ **状态**：Fixed
+- **现象**：bench 店 Lighthouse 的 `errors-in-console` 每次都在，内容是 `[shopify-account] Menu "customer-account-main-menu" not found in Storefront API. Falling back to default menu items.`，每页两条（桌面 + 抽屉各渲染一次组件）。
+- **根因**：`snippets/account-entry.liquid` 写 `menu="{{ menu | default: 'customer-account-main-menu' }}"`，`sections/main-nav.liquid` 的 schema 也给了同一个 `default`。**`customer-account-main-menu` 是 Shopify 给新店自动建的菜单，老店/演示店不一定有**——一旦不存在，组件就报错并回退。官方主题的做法是"商家填了才传"。
+- **修复**：① schema 删掉 `default`。② snippet 改为 `assign account_menu = menu | default: ''`，再用 `{%- unless linklists[account_menu].title -%}` 把不存在的 handle 置空，仅在非空时输出 `menu` 属性（不传 → 组件用自己的默认项）。判空用 `.title` 真假与 `!= empty`，不用 `== blank`（桩里对空串不成立）。用 liquid gem 渲染四组输入验证：未传 / 传了且店里有 / 传了但店里没有 / 传空串——只有第二种输出 `menu` 属性。
+- **预防**：① **凡是"平台对象 + 默认 handle"的组合，默认值只能是"空"**，存在性由运行时判；写死的 handle 在别人的店里就是一条报错。② Lighthouse 的 `best-practices` 里 `errors-in-console` 是**唯一能自动发现这类问题的信号**——它不属于审核门槛（只卡 perf 60 / a11y 90），但被 reviewer 看到就是减分项，每次跑 bench 都要读一眼 items。
+
+---
+
+### BUG-105 · 首页/集合页/产品页的 meta description 恒缺，bench SEO 停在 92
+- **日期**：2026-12-04 ｜ **状态**：Fixed
+- **现象**：三份 bench 报告的 SEO 都卡在 92，未满分项只有一条 `meta-description`。`snippets/meta-tags.liquid` 是 `{% if page_description %}` 条件输出，跟 Dawn 同口径。
+- **根因**：不是模板 bug，是**兜底缺位**：`page_description` 在商家没填 SEO 描述时为空，于是整条标签不输出。官方 requirements §11 要求"含主题 SEO metadata"，演示店若没逐页填描述就永远差这一项。
+- **修复**：`{%- liquid -%}` 里先算 `meta_description`：有 `page_description` 用它；没有时按 `request.page_type` 用自身标题兜底（product / collection / article / blog / page → `标题 – 店名`，每页不同，避免整站同一句），首页等无自身标题的退回 `shop.description`；仍为空则整条不输出（不输出空标签）。判空统一 `!= nil and != empty`。liquid gem 验五种场景全部符合。
+- **预防**：① **Lighthouse 扣分项要先判"是模板缺兜底还是店铺缺数据"**——这次两边都有：模板没有兜底、演示店也没填，只修一边分数不动。② 演示店上线前逐页填 SEO 描述的清单要进 `dev-docs/`，别指望模板替商家写文案。
+
+---
+
+### BUG-106 · 强制功能 #21 挂着名字却没实现：渲染出来的是另一个按钮
+- **日期**：2026-12-04 ｜ **状态**：Fixed
+- **现象**：页头工具区有一个开关控制的按钮，标签是 **Sign in with Shop**；页脚最底下一行干干净净，没有 Follow on Shop。整个主题里没有任何地方能渲染出关注按钮。
+- **根因**：三处叠加，单看每处都"像对"。① `{{ shop | login_button }}` 不带参数时输出的是**登录**按钮，Follow on Shop 必须写 `login_button: action: 'follow'`——两个功能的入口是同一个 filter，只看名字看不出区别。② 判据用了 `shop.customer_accounts_enabled`，而 Follow on Shop 依赖的是店铺装了 Shop 渠道 + 激活 Shop Pay。③ 位置在页头，官方帮助中心写的是页脚。三处合起来 = 强制项名义上"有"，实际输出的是别的东西。
+- **修复**：① 渲染点整体搬到 `sections/footer.liquid` 的 `.footer__bottom` 里（版权行之后、语言选择器之前），`action: 'follow'`。② schema 的 `show_follow_on_shop` 从 main-nav 挪到 footer，仍默认 `false`。③ 判据只用商家开关，**不引入 `shop.features.follow_on_shop`**——那个对象不在官方 Liquid 文档里，写上去 theme check 会报 `UndefinedObject`（Dawn 自己也是只靠商家开关）。④ 删掉 main-nav 的 `show_follow_on_shop` schema 项、`.account__follow` 样式、以及 `sections/header-group.json` 里遗留的两个值（含失效的 `customer_account_menu`）。⑤ 样式给 `margin-inline-start: auto`，否则 `space-between` 会把它摆在版权与选择器正中间。
+- **预防**：① **同一个 filter 输出两个功能时必须按"渲染出来的东西"验收**，不能按"filter 名在不在"验收——验收动作是打开页面读按钮上的字，不是 grep 到 `login_button` 就算完。② 强制功能矩阵每一项都要写清**三件事**：在哪渲染、判据是什么、组件默认长什么样；缺任一条，实现就靠猜。③ 不引入未文档化的 Liquid 对象来"更精确地判断"——判断失败是静默的，theme check 报错才是唯一信号。
+
+---
+
+### BUG-107 · 登录后页头账号图标变成一颗深绿实心圆，里面的字还不是我们的图标
+- **日期**：2026-12-04 ｜ **状态**：Fixed
+- **现象**：顾客登录后，页头原本的人形线稿图标变成一颗品牌色实心圆，圆里一个白字（刘工截图是「7」）。未登录时正常。
+- **根因**：那颗圆**不是主题渲染的**。`<shopify-account>` 在登录态由平台在 shadow DOM 里生成头像：有 Shop 头像显示照片，没有就显示**顾客姓名首字母**（「7」= 该测试账号的首字符）。底色默认继承 `--shopify-account-color-accent`——我们把它设成了品牌色 `#1E4B3C`，于是变成满行线稿图标里最重的一块。主题只能改变量，改不了圆里放什么。
+- **修复**：在 `.account__component` 上补四个登录态专用变量：`--shopify-account-signed-in-avatar-size: 1.75rem`（与未登录一致）、`-color-accent: transparent`、`-color-accent-text: var(--color-foreground)`、`-color-border: transparent`。视觉上退化成"一个前景色字母"，与搜索/购物车图标同一重量。**代价**：登录/未登录的区分变弱（原来那颗深绿圆是强提示）。真要强调登录态，把那三个变量删掉即可回落。
+- **预防**：① 平台注入的 UI 一律先查"它暴露了哪些 CSS 变量"，再决定"能不能改内容"——shadow DOM 里的文字/图形是平台资产，主题只有颜色与尺寸的权限。② 给 `--shopify-account-color-*` 这类**通用**变量赋品牌色之前，先想清楚它会被哪些状态复用（这次它被登录头像吃掉了）。状态专用的 `-signed-in-avatar-*` 才该用于登录态。
+
+---
+
 ## 记录模板（追加新 bug 用）
 
 > **编号纪律**：新增前先 `grep -n "^### BUG-0" dev-docs/bugs.md | tail -3` 取最大号 +1。

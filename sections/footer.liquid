@@ -554,6 +554,18 @@
         {{ powered_by_link }}
       </p>
 
+      {%- comment -%}
+        #21 Follow on Shop。官方将其定位在页脚；按钮由 `login_button` filter 的
+        `action: 'follow'` 生成——**不带 action 生成的是「Sign in with Shop」**，
+        两者都由同一个 filter 输出，很容易混。组件自带配色，这里只给间距（AGENTS §5）。
+        默认关闭：它依赖店铺装了 Shop 渠道 + 激活 Shop Pay，未配置时按钮是死控件。
+      {%- endcomment -%}
+      {%- if section.settings.show_follow_on_shop -%}
+        <div class="footer__follow">
+          {{ shop | login_button: action: 'follow' }}
+        </div>
+      {%- endif -%}
+
       {%- if has_localization -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'localization' -%}
@@ -1188,6 +1200,15 @@
     margin-inline: 0;
   }
 
+  /* Follow on Shop：组件自带配色，只给间距。
+     auto 左边距把它和语言/货币选择器一起推到右侧，否则 space-between 会把它
+     摆在版权与选择器正中间，看着像页脚的第二个主按钮。column 布局下该属性无效。 */
+  .footer__follow {
+    display: flex;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
   /* ---------- 国家 / 语言选择器 ---------- */
 
   /* 自定义元素默认 inline，做 flex item 必须是块级 */
@@ -1381,6 +1402,12 @@
       "id": "show_payment_icons",
       "label": "t:labels.show_payment_icons",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_follow_on_shop",
+      "label": "t:labels.follow_on_shop",
+      "default": false
     }
   ],
   "blocks": [

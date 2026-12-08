@@ -344,7 +344,6 @@
     },
     "product_card": {
       "add_to_compare": "Compare",
-      "add_to_wishlist": "Add to wishlist",
       "add_to_cart": "Add to cart",
       "added": "Added",
       "added_message": "{{ title }} added to cart",
